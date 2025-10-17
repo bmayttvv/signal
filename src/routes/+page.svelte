@@ -1,6 +1,9 @@
 <script lang="ts">
 	import ChatList from '$lib/components/ChatList.svelte';
 	import ChatView from '$lib/components/ChatView.svelte';
+	import SettingsModal from '$lib/components/ui/SettingsModal.svelte';
+	import ContactSelectionModal from '$lib/components/ui/NewGroupModal.svelte';
+	import NewGroupModal from '$lib/components/ui/NewMessageModal.svelte';
 
 	interface Message {
 		id: number;
@@ -255,6 +258,9 @@
 	let activeChat = 1;
 	let showWaveTransition = false;
 	let previousActiveChat = -1;
+	let showSettings = false;
+	let showNewMessage = false;
+	let showNewGroup = false;
 
 	$: activeChatData = chats.find((chat) => chat.id === activeChat) || null;
 
@@ -286,20 +292,60 @@
 	}
 
 	function handleOpenSettings() {
-		console.log('Open settings');
+		showSettings = true;
 	}
 
 	function handleNewMessage() {
-		console.log('New message');
+		showNewMessage = true;
 	}
 
 	function handleNewGroup() {
-		console.log('New group');
+		showNewGroup = true;
+	}
+
+	function handleSelectContact(event: CustomEvent<any>) {
+		const contact = event.detail;
+		const newChat: Chat = {
+			id: Date.now(),
+			name: contact.name,
+			avatar: contact.avatar,
+			lastMessage: '',
+			timestamp: 'Now',
+			unread: 0,
+			messages: []
+		};
+
+		const existingChat = chats.find((chat) => chat.name === contact.name && !chat.isGroup);
+		if (!existingChat) {
+			chats = [newChat, ...chats];
+		}
+
+		activeChat = existingChat?.id || newChat.id;
+		showNewMessage = false;
+	}
+
+	function handleCreateGroup(event: CustomEvent<any>) {
+		const { groupName, members } = event.detail;
+
+		const newGroup: Chat = {
+			id: Date.now(),
+			name: groupName,
+			avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + groupName,
+			lastMessage: '',
+			timestamp: 'Now',
+			unread: 0,
+			isGroup: true,
+			members: members.length + 1,
+			messages: []
+		};
+
+		chats = [newGroup, ...chats];
+		activeChat = newGroup.id;
+		showNewGroup = false;
 	}
 </script>
 
 <div class="flex h-screen bg-[#0D1117]">
-	<!-- Chat List Sidebar -->
 	<div class="w-80">
 		<ChatList
 			{chats}
@@ -311,6 +357,11 @@
 		/>
 	</div>
 
-	<!-- Main Chat Area -->
 	<ChatView chat={activeChatData} {showWaveTransition} on:sendMessage={handleSendMessage} />
 </div>
+
+<SettingsModal open={showSettings} onOpenChange={(open) => (showSettings = open)} />
+
+<ContactSelectionModal bind:open={showNewMessage} on:selectContact={handleSelectContact} />
+
+<NewGroupModal bind:open={showNewGroup} on:createGroup={handleCreateGroup} />

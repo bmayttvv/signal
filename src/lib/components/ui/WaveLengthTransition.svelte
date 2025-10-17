@@ -1,5 +1,3 @@
-<!-- ts so vibe coded thanks chat gpt :) -->
-
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';

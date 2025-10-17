@@ -54,7 +54,6 @@
 </script>
 
 <div class="flex h-full flex-col border-r border-[#2D2D2F] bg-[#1B1B1D]">
-	<!-- Header -->
 	<div class="border-b border-[#2D2D2F] p-4">
 		<div class="mb-3 flex items-center justify-between">
 			<h1 class="text-white">Signal</h1>
@@ -91,7 +90,6 @@
 		</div>
 	</div>
 
-	<!-- Chat List -->
 	<ScrollArea class="flex-1">
 		<div class="p-2">
 			{#each filteredChats as chat, index (chat.id)}
